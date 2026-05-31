@@ -1,0 +1,22 @@
+{
+  "name": "recall-flow",
+  "version": "1.0.0",
+  "description": "Anxiety-free word recall game for dyslexia and dysgraphia.",
+  "main": "app.js",
+  "scripts": {
+    "start": "http-server ./ -p 3000 -c-1",
+    "dev": "http-server ./ -p 3000 -c-1"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "keywords": [
+    "dyslexia",
+    "dysgraphia",
+    "word-recall",
+    "accessibility"
+  ],
+  "author": "",
+  "license": "ISC"
+}

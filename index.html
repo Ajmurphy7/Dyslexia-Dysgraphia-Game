@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RecallFlow - Calming Word Recall Game</title>
+  <!-- Google Fonts: Outfit for sleek rounded letters, readable shape -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <!-- Ambient background blobs -->
+  <div class="blob blob-1" aria-hidden="true"></div>
+  <div class="blob blob-2" aria-hidden="true"></div>
+
+  <!-- Main Game Container -->
+  <main class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="app-title">RecallFlow</h1>
+        <span class="category-badge" id="levelCategory">Category</span>
+      </div>
+      <div class="header-right">
+        <button id="btnBreathe" class="icon-btn action-breathe" title="Breathe & Reset" aria-label="Breathe and Reset">
+          <svg class="icon-svg" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+            <circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="1.5" fill="none" class="pulse-inner"/>
+          </svg>
+          <span>Calm</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Word Visualizer Card -->
+    <section class="card visualizer-card">
+      <div class="image-wrapper" id="svgContainer" aria-label="Visual representation of the target word">
+        <!-- SVG will be injected here -->
+      </div>
+      <div class="definition-wrapper">
+        <p id="wordClue" class="clue-text">Clue goes here...</p>
+      </div>
+    </section>
+
+    <!-- Speech & Audio Helpers Bar -->
+    <section class="helpers-bar">
+      <!-- Read definition aloud -->
+      <button id="btnHearClue" class="helper-btn" title="Hear clue read aloud" aria-label="Hear clue read aloud">
+        <svg viewBox="0 0 24 24" class="btn-icon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="currentColor"/></svg>
+        <span>Hear Clue</span>
+      </button>
+
+      <!-- Speak word directly (Speech Recognition) -->
+      <button id="btnSpeak" class="helper-btn primary-helper" title="Speak the word aloud to validate" aria-label="Speak the word aloud to validate">
+        <svg viewBox="0 0 24 24" class="btn-icon icon-mic"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z" fill="currentColor"/></svg>
+        <span id="speakBtnText">Say It</span>
+      </button>
+
+      <!-- Pronunciation hint -->
+      <button id="btnPronounce" class="helper-btn" title="Hear target word pronunciation" aria-label="Hear target word pronunciation">
+        <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="currentColor"/></svg>
+        <span>Hear Word</span>
+      </button>
+    </section>
+
+    <!-- Speech recognition status area -->
+    <div id="micStatus" class="mic-status-bubble hide" role="status">
+      Listening... Try saying what you see!
+    </div>
+
+    <!-- Active Assembly Slot -->
+    <section class="assembly-section">
+      <div class="assembly-display" id="assemblyDisplay">
+        <!-- Letter slots or filled syllable bubbles go here -->
+      </div>
+      <button id="btnClear" class="clear-btn" aria-label="Clear current selection">
+        Clear
+      </button>
+    </section>
+
+    <!-- Bubble Board -->
+    <section class="tiles-section" aria-label="Selectable word segments">
+      <div class="tiles-grid" id="tilesGrid">
+        <!-- Interactive sound/syllable tiles injected here -->
+      </div>
+    </section>
+
+    <!-- Easy Sound Hints Row (De-escalation mechanics) -->
+    <section class="hints-row">
+      <button id="btnSoundHint" class="hint-pill" aria-label="Show starting sound hint">
+        🔊 Starting Sound Hint
+      </button>
+      <button id="btnLetterHint" class="hint-pill" aria-label="Reveal first tile">
+        💡 Reveal First Tile
+      </button>
+    </section>
+
+    <!-- Level progress bar -->
+    <footer class="app-footer">
+      <div class="progress-bar-container">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="progress-text" id="progressText">Word 1 of 10</div>
+    </footer>
+  </main>
+
+  <!-- Calm & Breathe Overlay -->
+  <div id="breatheOverlay" class="breathe-overlay hide" role="dialog" aria-modal="true" aria-label="Calm breathing guide">
+    <div class="breathe-card">
+      <h2 class="breathe-title">Breathe & Reset</h2>
+      <p class="breathe-subtitle">No rush. Let's take a moment to reset together.</p>
+      
+      <!-- Pulsing breathing ring -->
+      <div class="breathing-ring-container">
+        <div class="breathing-circle-outer"></div>
+        <div class="breathing-circle-inner" id="breathingCircle"></div>
+        <span id="breathingInstruction" class="breathing-label">Ready</span>
+      </div>
+
+      <button id="btnCloseBreathe" class="dismiss-btn">I'm Ready Now</button>
+    </div>
+  </div>
+
+  <!-- Success Celebration Overlay -->
+  <div id="successOverlay" class="success-overlay hide" role="dialog" aria-modal="true" aria-label="Success message">
+    <div class="success-card">
+      <div class="celebration-icon">🎉</div>
+      <h2 id="successWord" class="success-title">EXCELLENT!</h2>
+      <p class="success-body">You successfully recalled it!</p>
+      <button id="btnNextWord" class="success-btn">Next Word</button>
+    </div>
+  </div>
+
+  <!-- Load word list and core app logic -->
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
